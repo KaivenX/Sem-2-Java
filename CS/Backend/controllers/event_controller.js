@@ -3,10 +3,22 @@ const Venue = require("../models/Venue")
 
 exports.allEvents = async (req, res) => {
     try {
-        const events = await Event.find().populate("venue")
+        const { category, venue, from, to } = req.query
+        const requestQuery = {}
+
+        if (category !== undefined) requestQuery.category = category
+        if (venue !== undefined) requestQuery.venue = venue
+
+        if (from !== undefined || to !== undefined) {
+            requestQuery.date = {}
+            if (from !== undefined) requestQuery.date.$gte = from
+            if (to !== undefined) requestQuery.date.$lte = to
+        }
+
+        const events = await Event.find(requestQuery).populate("venue")
         res.json(events)
     } catch (err) {
-        res.status(500).json({ error: err.message })
+        res.status(400).json({ error: err.message })
     }
 }
 
@@ -37,7 +49,6 @@ exports.createEvent = async (req, res) => {
 
 exports.updateEvent = async (req, res) => {
     try {
-        // only check the venue if the update is changing it
         if (req.body.venue) {
             const venue = await Venue.findById(req.body.venue)
             if (!venue) {

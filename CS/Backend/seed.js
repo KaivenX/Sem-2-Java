@@ -37,6 +37,20 @@ const users = [
     { name: "Ben Tan", email: "ben@example.com", password: "password123", role: "user" }
 ]
 
+const Booking = require("./models/Booking")
+
+// emails and titles here, swapped for the real _ids below
+const bookings = [
+    { user: "aisha@example.com", event: "Year-End Indie Night", tickets: 2 },
+    { user: "aisha@example.com", event: "JavaScript Penang Meetup", tickets: 1 },
+    { user: "aisha@example.com", event: "Chinese New Year Gala", tickets: 4 },
+    { user: "aisha@example.com", event: "Nyonya Cooking Class", tickets: 2 },
+    { user: "ben@example.com", event: "Hawker Food Fair", tickets: 3 },
+    { user: "ben@example.com", event: "JavaScript Penang Meetup", tickets: 1 },
+    { user: "ben@example.com", event: "Hill Run 10K", tickets: 1 },
+    { user: "ben@example.com", event: "Mainland Music Festival", tickets: 2 }
+]
+
 // PASTE 1: new data goes above this line
 
 mongoose
@@ -63,6 +77,15 @@ mongoose
         const newUsers = await User.create(users)
         console.log(`Seeded ${newUsers.length} users`)
         
+            // Day 4 - Bookings
+        await Booking.deleteMany({})
+        bookings.forEach((booking) => {
+            booking.user = newUsers.find((u) => u.email === booking.user)._id
+            booking.event = newEvents.find((e) => e.title === booking.event)._id
+        })
+        const newBookings = await Booking.insertMany(bookings)
+        console.log(`Seeded ${newBookings.length} bookings`)
+
         // PASTE 2: new steps go above this line
         process.exit(0)
     })
